@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: koyu <me@koyu.space>
 Date: Wed, 21 Oct 2026 01:17:44 +0200
-Subject: [PATCH 05/24] Remove the KDE mascots
+Subject: [PATCH 05/25] Remove the KDE mascots
 
 Konqi on the finished page becomes BlossomOS Recovery's green check
 badge, and the application icon the BlossomOS logo.
@@ -17,10 +17,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  delete mode 100644 modules/finished/contents/ui/konqi-calling.png.license
 
 diff --git a/files/plasma-setup.desktop.in b/files/plasma-setup.desktop.in
-index c14b61e..176d20c 100644
+index fc9a36b..f0340cf 100644
 --- a/files/plasma-setup.desktop.in
 +++ b/files/plasma-setup.desktop.in
-@@ -83,5 +83,5 @@ Comment[tr]=KDE için ilk sistem ayarlarını yapın
+@@ -85,5 +85,5 @@ Comment[tr]=KDE için ilk sistem ayarlarını yapın
  Comment[uk]=Виконати початкове налаштовування системи для KDE
  Comment[zh_CN]=运行 KDE 的初始系统设置
  Comment[zh_TW]=為 KDE 進行初始系統設定

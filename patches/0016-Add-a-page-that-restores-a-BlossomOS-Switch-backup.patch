@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: koyu <me@koyu.space>
 Date: Tue, 27 Oct 2026 02:55:53 +0100
-Subject: [PATCH 16/24] Add a page that restores a BlossomOS Switch backup
+Subject: [PATCH 16/25] Add a page that restores a BlossomOS Switch backup
 
 ---
  docs/CUSTOM_MODULES.md                  |   5 +-
@@ -3595,7 +3595,7 @@ index 03fb0a9..2ed84c6 100644
 +msgid "Choose Another Option"
 +msgstr ""
 diff --git a/po/ca/org.kde.plasmasetup.po b/po/ca/org.kde.plasmasetup.po
-index 9313175..ce9a808 100644
+index b4bd51d..ebb998d 100644
 --- a/po/ca/org.kde.plasmasetup.po
 +++ b/po/ca/org.kde.plasmasetup.po
 @@ -383,3 +383,230 @@ msgstr "Següent"
@@ -7195,10 +7195,10 @@ index b0b3da6..b7bf72c 100644
 +msgid "Choose Another Option"
 +msgstr ""
 diff --git a/po/ja/org.kde.plasmasetup.po b/po/ja/org.kde.plasmasetup.po
-index 00ef082..4dadd8e 100644
+index 2be5380..6435fad 100644
 --- a/po/ja/org.kde.plasmasetup.po
 +++ b/po/ja/org.kde.plasmasetup.po
-@@ -377,3 +377,228 @@ msgstr "次へ"
+@@ -382,3 +382,228 @@ msgstr "次へ"
  msgctxt "@action:button"
  msgid "Finish"
  msgstr "完了"
@@ -7670,7 +7670,7 @@ index 40b2659..56158ff 100644
 +msgid "Choose Another Option"
 +msgstr ""
 diff --git a/po/ko/org.kde.plasmasetup.po b/po/ko/org.kde.plasmasetup.po
-index 08d5b4a..4ce4430 100644
+index 3d1abe9..d27f5ab 100644
 --- a/po/ko/org.kde.plasmasetup.po
 +++ b/po/ko/org.kde.plasmasetup.po
 @@ -382,6 +382,205 @@ msgctxt "@action:button"
@@ -9105,7 +9105,7 @@ index f86a0c8..d3a4721 100644
 +msgid "Log Out"
 +msgstr ""
 diff --git a/po/pl/org.kde.plasmasetup.po b/po/pl/org.kde.plasmasetup.po
-index 410270b..ac58f9d 100644
+index 3c51a04..ff2e7fa 100644
 --- a/po/pl/org.kde.plasmasetup.po
 +++ b/po/pl/org.kde.plasmasetup.po
 @@ -384,6 +384,209 @@ msgctxt "@action:button"
@@ -9349,7 +9349,7 @@ index 410270b..ac58f9d 100644
 +msgid "Choose Another Option"
 +msgstr ""
 diff --git a/po/pt_BR/org.kde.plasmasetup.po b/po/pt_BR/org.kde.plasmasetup.po
-index 156d33c..4bad29b 100644
+index fe17ffe..a847307 100644
 --- a/po/pt_BR/org.kde.plasmasetup.po
 +++ b/po/pt_BR/org.kde.plasmasetup.po
 @@ -381,6 +381,207 @@ msgctxt "@action:button"
@@ -11294,7 +11294,7 @@ index 145be95..05b59e4 100644
 +msgid "Choose Another Option"
 +msgstr ""
 diff --git a/po/zh_CN/org.kde.plasmasetup.po b/po/zh_CN/org.kde.plasmasetup.po
-index cea7057..439812c 100644
+index f15caba..e85e499 100644
 --- a/po/zh_CN/org.kde.plasmasetup.po
 +++ b/po/zh_CN/org.kde.plasmasetup.po
 @@ -372,3 +372,228 @@ msgstr "下一步"
@@ -12588,10 +12588,10 @@ index 0d6cfb7..0c72eb2 100644
      /**
       * Adds a user to the provided supplementary groups using usermod.
 diff --git a/src/auth/org.kde.plasmasetup.actions b/src/auth/org.kde.plasmasetup.actions
-index 3fe92f8..0858056 100644
+index 9a56cb7..9a68e17 100644
 --- a/src/auth/org.kde.plasmasetup.actions
 +++ b/src/auth/org.kde.plasmasetup.actions
-@@ -695,3 +695,24 @@ Name[de]=Festplatten automatisch entsperren
+@@ -712,3 +712,24 @@ Name[de]=Festplatten automatisch entsperren
  Description=Let the TPM unlock the encrypted disks on start
  Description[de]=Das TPM die verschlüsselten Festplatten beim Start entsperren lassen
  Policy=no

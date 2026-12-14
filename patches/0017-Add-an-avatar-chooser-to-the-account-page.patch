@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: koyu <me@koyu.space>
 Date: Tue, 27 Oct 2026 19:09:58 +0100
-Subject: [PATCH 17/24] Add an avatar chooser to the account page
+Subject: [PATCH 17/25] Add an avatar chooser to the account page
 
 ---
  files/plasma-setup-polkit.rules              |   1 +
@@ -492,7 +492,7 @@ index 2ed84c6..36efdc0 100644
  #~ msgstr "Ekrandakı elementlərin ölçüsünü tənzimləyin."
  
 diff --git a/po/ca/org.kde.plasmasetup.po b/po/ca/org.kde.plasmasetup.po
-index ce9a808..a88b15f 100644
+index ebb998d..788309c 100644
 --- a/po/ca/org.kde.plasmasetup.po
 +++ b/po/ca/org.kde.plasmasetup.po
 @@ -610,3 +610,59 @@ msgstr ""
@@ -1479,10 +1479,10 @@ index b7bf72c..ddf4543 100644
  #~ msgstr "Regola la dimensione degli elementi sullo schermo."
  
 diff --git a/po/ja/org.kde.plasmasetup.po b/po/ja/org.kde.plasmasetup.po
-index 4dadd8e..0c0f721 100644
+index 6435fad..2034152 100644
 --- a/po/ja/org.kde.plasmasetup.po
 +++ b/po/ja/org.kde.plasmasetup.po
-@@ -602,3 +602,59 @@ msgstr ""
+@@ -607,3 +607,59 @@ msgstr ""
  msgctxt "@action:button"
  msgid "Log Out"
  msgstr ""
@@ -1610,7 +1610,7 @@ index 56158ff..43bcb58 100644
  #~ msgstr "მოირგეთ ეკრანზე არსებული ელემენტების ზომები."
  
 diff --git a/po/ko/org.kde.plasmasetup.po b/po/ko/org.kde.plasmasetup.po
-index 4ce4430..4a32741 100644
+index d27f5ab..39f41d5 100644
 --- a/po/ko/org.kde.plasmasetup.po
 +++ b/po/ko/org.kde.plasmasetup.po
 @@ -581,6 +581,62 @@ msgctxt "@action:button"
@@ -2003,7 +2003,7 @@ index d3a4721..82c7325 100644
 +msgid "Use Photo"
 +msgstr ""
 diff --git a/po/pl/org.kde.plasmasetup.po b/po/pl/org.kde.plasmasetup.po
-index ac58f9d..f4bbb6d 100644
+index ff2e7fa..5b8478e 100644
 --- a/po/pl/org.kde.plasmasetup.po
 +++ b/po/pl/org.kde.plasmasetup.po
 @@ -587,6 +587,62 @@ msgctxt "@action:button"
@@ -2070,7 +2070,7 @@ index ac58f9d..f4bbb6d 100644
  #~ msgstr "Dostosuj rozmiar rzeczy na ekranie."
  
 diff --git a/po/pt_BR/org.kde.plasmasetup.po b/po/pt_BR/org.kde.plasmasetup.po
-index 4bad29b..2e77c9a 100644
+index a847307..0089838 100644
 --- a/po/pt_BR/org.kde.plasmasetup.po
 +++ b/po/pt_BR/org.kde.plasmasetup.po
 @@ -582,6 +582,62 @@ msgctxt "@action:button"
@@ -2603,7 +2603,7 @@ index 05b59e4..6ad6a4a 100644
  #~ msgstr "Скоригуйте розмір елементів на екрані."
  
 diff --git a/po/zh_CN/org.kde.plasmasetup.po b/po/zh_CN/org.kde.plasmasetup.po
-index 439812c..ad5baca 100644
+index e85e499..058619f 100644
 --- a/po/zh_CN/org.kde.plasmasetup.po
 +++ b/po/zh_CN/org.kde.plasmasetup.po
 @@ -597,3 +597,59 @@ msgstr ""
@@ -2989,10 +2989,10 @@ index 0c72eb2..b0457ff 100644
      /**
       * Adds a user to the provided supplementary groups using usermod.
 diff --git a/src/auth/org.kde.plasmasetup.actions b/src/auth/org.kde.plasmasetup.actions
-index 0858056..5ac337d 100644
+index 9a68e17..c670c8d 100644
 --- a/src/auth/org.kde.plasmasetup.actions
 +++ b/src/auth/org.kde.plasmasetup.actions
-@@ -716,3 +716,10 @@ Name[de]=Dateien zum neuen Benutzer kopieren
+@@ -733,3 +733,10 @@ Name[de]=Dateien zum neuen Benutzer kopieren
  Description=Move the files and settings from another computer into the new user's home folder
  Description[de]=Die Dateien und Einstellungen von einem anderen Computer in den Persönlichen Ordner des neuen Benutzers verschieben
  Policy=no

@@ -1,0 +1,1193 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: koyu <me@koyu.space>
+Date: Mon, 14 Dec 2026 09:55:02 +0100
+Subject: [PATCH 25/25] Restore app data, Plasma settings, the desktop layout
+ and Wi-Fi networks from Move to another PC
+
+---
+ modules/switch/contents/ui/main.qml    |   4 +-
+ modules/switchutil/backupextractor.cpp |   4 +
+ po/ar/org.kde.plasmasetup.po           |   4 +-
+ po/az/org.kde.plasmasetup.po           |   4 +-
+ po/ca/org.kde.plasmasetup.po           |   4 +-
+ po/ca@valencia/org.kde.plasmasetup.po  |   4 +-
+ po/cs/org.kde.plasmasetup.po           |   4 +-
+ po/de/org.kde.plasmasetup.po           |   8 +-
+ po/en_GB/org.kde.plasmasetup.po        |   4 +-
+ po/es/org.kde.plasmasetup.po           |   4 +-
+ po/eu/org.kde.plasmasetup.po           |   4 +-
+ po/fi/org.kde.plasmasetup.po           |   4 +-
+ po/fr/org.kde.plasmasetup.po           |   4 +-
+ po/ga/org.kde.plasmasetup.po           |   4 +-
+ po/gl/org.kde.plasmasetup.po           |   4 +-
+ po/he/org.kde.plasmasetup.po           |   4 +-
+ po/hu/org.kde.plasmasetup.po           |   4 +-
+ po/ia/org.kde.plasmasetup.po           |   4 +-
+ po/it/org.kde.plasmasetup.po           |   4 +-
+ po/ja/org.kde.plasmasetup.po           |   4 +-
+ po/ka/org.kde.plasmasetup.po           |   4 +-
+ po/ko/org.kde.plasmasetup.po           |   4 +-
+ po/lt/org.kde.plasmasetup.po           |   4 +-
+ po/lv/org.kde.plasmasetup.po           |   4 +-
+ po/nb/org.kde.plasmasetup.po           |   4 +-
+ po/nl/org.kde.plasmasetup.po           |   4 +-
+ po/nn/org.kde.plasmasetup.po           |   4 +-
+ po/pl/org.kde.plasmasetup.po           |   4 +-
+ po/pt_BR/org.kde.plasmasetup.po        |   4 +-
+ po/ro/org.kde.plasmasetup.po           |   4 +-
+ po/ru/org.kde.plasmasetup.po           |   4 +-
+ po/sk/org.kde.plasmasetup.po           |   4 +-
+ po/sl/org.kde.plasmasetup.po           |   4 +-
+ po/sv/org.kde.plasmasetup.po           |   4 +-
+ po/tr/org.kde.plasmasetup.po           |   4 +-
+ po/uk/org.kde.plasmasetup.po           |   4 +-
+ po/zh_CN/org.kde.plasmasetup.po        |   4 +-
+ po/zh_TW/org.kde.plasmasetup.po        |   4 +-
+ src/auth/authhelper.cpp                | 242 ++++++++++++++++++++++++-
+ 39 files changed, 319 insertions(+), 79 deletions(-)
+
+diff --git a/modules/switch/contents/ui/main.qml b/modules/switch/contents/ui/main.qml
+index 47ebb7f..9364d6e 100644
+--- a/modules/switch/contents/ui/main.qml
++++ b/modules/switch/contents/ui/main.qml
+@@ -182,7 +182,7 @@ PlasmaSetupComponents.SetupModule {
+                 Layout.rightMargin: Kirigami.Units.gridUnit
+                 horizontalAlignment: Text.AlignHCenter
+                 wrapMode: Text.Wrap
+-                text: i18n("Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings.")
++                text: i18n("Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings.")
+             }
+ 
+             SwitchLink {}
+@@ -256,7 +256,7 @@ PlasmaSetupComponents.SetupModule {
+                 horizontalAlignment: Text.AlignHCenter
+                 wrapMode: Text.Wrap
+                 text: root.done ? i18n("Your files from %1 are ready. They move into your home folder once setup is done.", Switch.SwitchUtil.source)
+-                    : root.mode === Switch.SwitchUtil.Network ? i18n("Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:", Switch.SwitchUtil.hostName)
++                    : root.mode === Switch.SwitchUtil.Network ? i18n("Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:", Switch.SwitchUtil.hostName)
+                     : root.mode === Switch.SwitchUtil.Local ? i18n("BlossomOS Switch brought your backup along during the installation. Enter the PIN you wrote down when you made it.")
+                     : Switch.SwitchUtil.backups.length === 0 ? i18n("Connect the USB stick or drive with your backup.")
+                     : i18n("Enter the PIN you wrote down when you made the backup.")
+diff --git a/modules/switchutil/backupextractor.cpp b/modules/switchutil/backupextractor.cpp
+index b32b356..0f5cf05 100644
+--- a/modules/switchutil/backupextractor.cpp
++++ b/modules/switchutil/backupextractor.cpp
+@@ -66,6 +66,10 @@ bool allowedTop(const QString &path)
+         return true;
+     }
+     const QString top = relative.section(QLatin1Char('/'), 0, 0);
++    // blossom/ only comes from Move to another PC on BlossomOS, never for other accounts
++    if (top == "blossom"_L1) {
++        return relative == path;
++    }
+     return top == "wallpaper"_L1 || top == "lockscreen"_L1 || top == "profile"_L1 || top == "ssh"_L1 || top == "browser"_L1 || top == "home"_L1;
+ }
+ }
+diff --git a/po/ar/org.kde.plasmasetup.po b/po/ar/org.kde.plasmasetup.po
+index d8f98bd..dda959b 100644
+--- a/po/ar/org.kde.plasmasetup.po
++++ b/po/ar/org.kde.plasmasetup.po
+@@ -396,7 +396,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -444,7 +444,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/az/org.kde.plasmasetup.po b/po/az/org.kde.plasmasetup.po
+index 15554c1..9c06152 100644
+--- a/po/az/org.kde.plasmasetup.po
++++ b/po/az/org.kde.plasmasetup.po
+@@ -400,7 +400,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -448,7 +448,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/ca/org.kde.plasmasetup.po b/po/ca/org.kde.plasmasetup.po
+index 2acc94f..af1ec8a 100644
+--- a/po/ca/org.kde.plasmasetup.po
++++ b/po/ca/org.kde.plasmasetup.po
+@@ -401,7 +401,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -449,7 +449,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/ca@valencia/org.kde.plasmasetup.po b/po/ca@valencia/org.kde.plasmasetup.po
+index 129d7b8..a52cabc 100644
+--- a/po/ca@valencia/org.kde.plasmasetup.po
++++ b/po/ca@valencia/org.kde.plasmasetup.po
+@@ -404,7 +404,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -452,7 +452,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/cs/org.kde.plasmasetup.po b/po/cs/org.kde.plasmasetup.po
+index 117aa56..925b372 100644
+--- a/po/cs/org.kde.plasmasetup.po
++++ b/po/cs/org.kde.plasmasetup.po
+@@ -400,7 +400,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -448,7 +448,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/de/org.kde.plasmasetup.po b/po/de/org.kde.plasmasetup.po
+index 8c6f623..67ad6e8 100644
+--- a/po/de/org.kde.plasmasetup.po
++++ b/po/de/org.kde.plasmasetup.po
+@@ -625,8 +625,8 @@ msgstr "Deine Dateien von %1 sind bereit. Sie landen in deinem Persönlichen Ord
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
+-msgstr "Hast du deine Dateien auf deinem alten Computer mit BlossomOS Switch gesichert? Dann kannst du sie samt deinen Apps und Einstellungen mitnehmen."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
++msgstr "Hast du deine Dateien auf deinem alten Computer mit BlossomOS Switch oder „Auf einen anderen PC umziehen“ gesichert? Dann kannst du sie samt deinen Apps und Einstellungen mitnehmen."
+ 
+ #: modules/switch/contents/ui/main.qml:155
+ #, kde-format
+@@ -673,8 +673,8 @@ msgstr "Kopieren"
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
+-msgstr "Öffne BlossomOS Switch auf deinem Windows Computer, wähle „%1“ und gib diese PIN ein:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
++msgstr "Öffne BlossomOS Switch auf deinem alten Computer oder „Auf einen anderen PC umziehen“ unter BlossomOS, wähle „%1“ und gib diese PIN ein:"
+ 
+ #: modules/switch/contents/ui/main.qml:270
+ #, kde-format
+diff --git a/po/en_GB/org.kde.plasmasetup.po b/po/en_GB/org.kde.plasmasetup.po
+index d132a52..2663eb3 100644
+--- a/po/en_GB/org.kde.plasmasetup.po
++++ b/po/en_GB/org.kde.plasmasetup.po
+@@ -393,7 +393,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -441,7 +441,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/es/org.kde.plasmasetup.po b/po/es/org.kde.plasmasetup.po
+index e03ded9..bc2fc32 100644
+--- a/po/es/org.kde.plasmasetup.po
++++ b/po/es/org.kde.plasmasetup.po
+@@ -404,7 +404,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -452,7 +452,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/eu/org.kde.plasmasetup.po b/po/eu/org.kde.plasmasetup.po
+index cd55992..72dcc37 100644
+--- a/po/eu/org.kde.plasmasetup.po
++++ b/po/eu/org.kde.plasmasetup.po
+@@ -399,7 +399,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -447,7 +447,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/fi/org.kde.plasmasetup.po b/po/fi/org.kde.plasmasetup.po
+index 40bd561..87c2c0f 100644
+--- a/po/fi/org.kde.plasmasetup.po
++++ b/po/fi/org.kde.plasmasetup.po
+@@ -396,7 +396,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -444,7 +444,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/fr/org.kde.plasmasetup.po b/po/fr/org.kde.plasmasetup.po
+index 9fffd88..8184f5d 100644
+--- a/po/fr/org.kde.plasmasetup.po
++++ b/po/fr/org.kde.plasmasetup.po
+@@ -402,7 +402,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -450,7 +450,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/ga/org.kde.plasmasetup.po b/po/ga/org.kde.plasmasetup.po
+index 5e3863e..03bcc6b 100644
+--- a/po/ga/org.kde.plasmasetup.po
++++ b/po/ga/org.kde.plasmasetup.po
+@@ -387,7 +387,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -435,7 +435,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/gl/org.kde.plasmasetup.po b/po/gl/org.kde.plasmasetup.po
+index ce11461..e381c18 100644
+--- a/po/gl/org.kde.plasmasetup.po
++++ b/po/gl/org.kde.plasmasetup.po
+@@ -396,7 +396,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -444,7 +444,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/he/org.kde.plasmasetup.po b/po/he/org.kde.plasmasetup.po
+index 9f5f6a9..a80ef48 100644
+--- a/po/he/org.kde.plasmasetup.po
++++ b/po/he/org.kde.plasmasetup.po
+@@ -396,7 +396,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -444,7 +444,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/hu/org.kde.plasmasetup.po b/po/hu/org.kde.plasmasetup.po
+index 23cb110..91d3030 100644
+--- a/po/hu/org.kde.plasmasetup.po
++++ b/po/hu/org.kde.plasmasetup.po
+@@ -399,7 +399,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -447,7 +447,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/ia/org.kde.plasmasetup.po b/po/ia/org.kde.plasmasetup.po
+index 084e7fc..bd583cd 100644
+--- a/po/ia/org.kde.plasmasetup.po
++++ b/po/ia/org.kde.plasmasetup.po
+@@ -398,7 +398,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -446,7 +446,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/it/org.kde.plasmasetup.po b/po/it/org.kde.plasmasetup.po
+index 44dae05..5de5c06 100644
+--- a/po/it/org.kde.plasmasetup.po
++++ b/po/it/org.kde.plasmasetup.po
+@@ -398,7 +398,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -446,7 +446,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/ja/org.kde.plasmasetup.po b/po/ja/org.kde.plasmasetup.po
+index 4473fac..a3cbdea 100644
+--- a/po/ja/org.kde.plasmasetup.po
++++ b/po/ja/org.kde.plasmasetup.po
+@@ -400,7 +400,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -448,7 +448,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/ka/org.kde.plasmasetup.po b/po/ka/org.kde.plasmasetup.po
+index 4f3282e..3181198 100644
+--- a/po/ka/org.kde.plasmasetup.po
++++ b/po/ka/org.kde.plasmasetup.po
+@@ -398,7 +398,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -446,7 +446,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/ko/org.kde.plasmasetup.po b/po/ko/org.kde.plasmasetup.po
+index 909b531..ded1c91 100644
+--- a/po/ko/org.kde.plasmasetup.po
++++ b/po/ko/org.kde.plasmasetup.po
+@@ -399,7 +399,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -447,7 +447,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/lt/org.kde.plasmasetup.po b/po/lt/org.kde.plasmasetup.po
+index a5396a3..51a4e88 100644
+--- a/po/lt/org.kde.plasmasetup.po
++++ b/po/lt/org.kde.plasmasetup.po
+@@ -405,7 +405,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -453,7 +453,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/lv/org.kde.plasmasetup.po b/po/lv/org.kde.plasmasetup.po
+index 7fb70eb..3353e47 100644
+--- a/po/lv/org.kde.plasmasetup.po
++++ b/po/lv/org.kde.plasmasetup.po
+@@ -398,7 +398,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -446,7 +446,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/nb/org.kde.plasmasetup.po b/po/nb/org.kde.plasmasetup.po
+index 5e219df..2a6a319 100644
+--- a/po/nb/org.kde.plasmasetup.po
++++ b/po/nb/org.kde.plasmasetup.po
+@@ -398,7 +398,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -446,7 +446,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/nl/org.kde.plasmasetup.po b/po/nl/org.kde.plasmasetup.po
+index 8687be5..57c71e9 100644
+--- a/po/nl/org.kde.plasmasetup.po
++++ b/po/nl/org.kde.plasmasetup.po
+@@ -399,7 +399,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -447,7 +447,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/nn/org.kde.plasmasetup.po b/po/nn/org.kde.plasmasetup.po
+index dda1465..25fc719 100644
+--- a/po/nn/org.kde.plasmasetup.po
++++ b/po/nn/org.kde.plasmasetup.po
+@@ -397,7 +397,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -445,7 +445,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/pl/org.kde.plasmasetup.po b/po/pl/org.kde.plasmasetup.po
+index 7dc6254..492a98c 100644
+--- a/po/pl/org.kde.plasmasetup.po
++++ b/po/pl/org.kde.plasmasetup.po
+@@ -401,7 +401,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -449,7 +449,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/pt_BR/org.kde.plasmasetup.po b/po/pt_BR/org.kde.plasmasetup.po
+index cfe4bce..8cff71e 100644
+--- a/po/pt_BR/org.kde.plasmasetup.po
++++ b/po/pt_BR/org.kde.plasmasetup.po
+@@ -398,7 +398,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -446,7 +446,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/ro/org.kde.plasmasetup.po b/po/ro/org.kde.plasmasetup.po
+index f7c0e18..d20ef25 100644
+--- a/po/ro/org.kde.plasmasetup.po
++++ b/po/ro/org.kde.plasmasetup.po
+@@ -401,7 +401,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -449,7 +449,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/ru/org.kde.plasmasetup.po b/po/ru/org.kde.plasmasetup.po
+index 1403841..5b60215 100644
+--- a/po/ru/org.kde.plasmasetup.po
++++ b/po/ru/org.kde.plasmasetup.po
+@@ -400,7 +400,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -448,7 +448,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/sk/org.kde.plasmasetup.po b/po/sk/org.kde.plasmasetup.po
+index c4f66ef..ba5c7dc 100644
+--- a/po/sk/org.kde.plasmasetup.po
++++ b/po/sk/org.kde.plasmasetup.po
+@@ -394,7 +394,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -442,7 +442,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/sl/org.kde.plasmasetup.po b/po/sl/org.kde.plasmasetup.po
+index c65793e..338c434 100644
+--- a/po/sl/org.kde.plasmasetup.po
++++ b/po/sl/org.kde.plasmasetup.po
+@@ -395,7 +395,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -443,7 +443,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/sv/org.kde.plasmasetup.po b/po/sv/org.kde.plasmasetup.po
+index e7c9261..6175c35 100644
+--- a/po/sv/org.kde.plasmasetup.po
++++ b/po/sv/org.kde.plasmasetup.po
+@@ -396,7 +396,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -444,7 +444,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/tr/org.kde.plasmasetup.po b/po/tr/org.kde.plasmasetup.po
+index d9d6a35..ccf853e 100644
+--- a/po/tr/org.kde.plasmasetup.po
++++ b/po/tr/org.kde.plasmasetup.po
+@@ -401,7 +401,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -449,7 +449,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/uk/org.kde.plasmasetup.po b/po/uk/org.kde.plasmasetup.po
+index 2388072..46d764c 100644
+--- a/po/uk/org.kde.plasmasetup.po
++++ b/po/uk/org.kde.plasmasetup.po
+@@ -398,7 +398,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -446,7 +446,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/zh_CN/org.kde.plasmasetup.po b/po/zh_CN/org.kde.plasmasetup.po
+index fab6365..978d8a7 100644
+--- a/po/zh_CN/org.kde.plasmasetup.po
++++ b/po/zh_CN/org.kde.plasmasetup.po
+@@ -390,7 +390,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -438,7 +438,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/po/zh_TW/org.kde.plasmasetup.po b/po/zh_TW/org.kde.plasmasetup.po
+index 97e764b..1be9600 100644
+--- a/po/zh_TW/org.kde.plasmasetup.po
++++ b/po/zh_TW/org.kde.plasmasetup.po
+@@ -390,7 +390,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:141
+ #, kde-format
+-msgid "Did you save your files with BlossomOS Switch on your old computer? Then you can bring them along with your apps and settings."
++msgid "Did you save your files with BlossomOS Switch or Move to another PC on your old computer? Then you can bring them along with your apps and settings."
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:155
+@@ -438,7 +438,7 @@ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:252
+ #, kde-format
+-msgid "Open BlossomOS Switch on your Windows computer, choose \"%1\" and enter this PIN:"
++msgid "Open BlossomOS Switch on your old computer, or Move to another PC on BlossomOS, choose \"%1\" and enter this PIN:"
+ msgstr ""
+ 
+ #: modules/switch/contents/ui/main.qml:270
+diff --git a/src/auth/authhelper.cpp b/src/auth/authhelper.cpp
+index 1e020a8..d7f8703 100644
+--- a/src/auth/authhelper.cpp
++++ b/src/auth/authhelper.cpp
+@@ -24,9 +24,11 @@
+ #include <QMap>
+ #include <QProcess>
+ #include <QRegularExpression>
++#include <QSaveFile>
+ #include <QScopeGuard>
+ #include <QStandardPaths>
+ #include <QUrl>
++#include <QUuid>
+ #include <QtDBus/QDBusInterface>
+ #include <QtDBus/QDBusObjectPath>
+ #include <QtDBus/QDBusPendingReply>
+@@ -401,6 +403,171 @@ static QString switchSystemLanguage()
+     return QStringLiteral("C.UTF-8");
+ }
+ 
++// Settings files a BlossomOS backup may bring along, see FORMAT.md. Nothing
++// else below the home folder is written from a backup: autostart entries or
++// shell profiles would run code as the new user.
++static const QMap<QString, QStringList> &switchBlossomGroups()
++{
++    static const QMap<QString, QStringList> groups = {
++        {QStringLiteral("look"),
++         {QStringLiteral(".config/kdeglobals"),
++          QStringLiteral(".config/plasmarc"),
++          QStringLiteral(".config/ksplashrc"),
++          QStringLiteral(".config/kcmfonts"),
++          QStringLiteral(".config/gtkrc"),
++          QStringLiteral(".config/gtkrc-2.0"),
++          QStringLiteral(".config/gtk-3.0/settings.ini"),
++          QStringLiteral(".config/gtk-4.0/settings.ini"),
++          QStringLiteral(".config/breezerc")}},
++        {QStringLiteral("input"), {QStringLiteral(".config/kcminputrc"), QStringLiteral(".config/kxkbrc"), QStringLiteral(".config/touchpadxlibinputrc")}},
++        {QStringLiteral("shortcuts"), {QStringLiteral(".config/kglobalshortcutsrc"), QStringLiteral(".config/khotkeysrc")}},
++        {QStringLiteral("power"), {QStringLiteral(".config/powerdevilrc"), QStringLiteral(".config/powermanagementprofilesrc")}},
++        {QStringLiteral("notifications"), {QStringLiteral(".config/plasmanotifyrc")}},
++        {QStringLiteral("kwin"), {QStringLiteral(".config/kwinrc"), QStringLiteral(".config/kwinrulesrc")}},
++        {QStringLiteral("layout"), {QStringLiteral(".config/plasma-org.kde.plasma.desktop-appletsrc"), QStringLiteral(".config/plasmashellrc")}},
++    };
++    return groups;
++}
++
++// Which of the groups above a backup brought along. The theme and display
++// scaling steps run after the restore and leave these alone.
++static QString switchKeptPath(const QString &homePath)
++{
++    return homePath + QStringLiteral("/.local/share/blossomos-switch/kept");
++}
++
++static QStringList switchKeptGroups(const QString &homePath)
++{
++    QFile file(switchKeptPath(homePath));
++    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
++        return {};
++    }
++    QStringList groups;
++    for (const QString &line : QString::fromUtf8(file.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts)) {
++        if (switchBlossomGroups().contains(line.trimmed())) {
++            groups << line.trimmed();
++        }
++    }
++    return groups;
++}
++
++// Copies one settings file from the staging folder. Paths of the old home
++// folder in it, like the wallpaper or a folder view, point at the new one.
++static bool switchCopySetting(const QString &source, const QString &target, const QString &oldHome, const QString &newHome)
++{
++    const QFileInfo info(source);
++    if (!info.isFile() || info.isSymLink() || info.size() > 16 * 1024 * 1024) {
++        return false;
++    }
++    QFile in(source);
++    if (!in.open(QIODevice::ReadOnly)) {
++        return false;
++    }
++    QByteArray data = in.readAll();
++    if (!oldHome.isEmpty() && oldHome != newHome) {
++        QString text = QString::fromUtf8(data);
++        static const QString boundary = QStringLiteral("(?=[/\"',;\\s]|$)");
++        text.replace(QRegularExpression(QRegularExpression::escape(oldHome) + boundary, QRegularExpression::MultilineOption), newHome);
++        data = text.toUtf8();
++    }
++    QDir().mkpath(QFileInfo(target).absolutePath());
++    if (QFileInfo(target).isSymLink()) {
++        QFile::remove(target);
++    }
++    QSaveFile out(target);
++    if (!out.open(QIODevice::WriteOnly) || out.write(data) != data.size() || !out.commit()) {
++        return false;
++    }
++    QFile::setPermissions(target, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
++    return true;
++}
++
++static QString switchKeyfileEscape(const QString &value)
++{
++    QString escaped;
++    for (int i = 0; i < value.size(); ++i) {
++        const QChar c = value.at(i);
++        if (c == QLatin1Char('\\')) {
++            escaped += QStringLiteral("\\\\");
++        } else if (c == QLatin1Char('\n')) {
++            escaped += QStringLiteral("\\n");
++        } else if (c == QLatin1Char('\t')) {
++            escaped += QStringLiteral("\\t");
++        } else if (c == QLatin1Char('\r')) {
++            escaped += QStringLiteral("\\r");
++        } else if (c == QLatin1Char(' ') && i == 0) {
++            escaped += QStringLiteral("\\s");
++        } else if (c.unicode() >= 0x20) {
++            escaped += c;
++        }
++    }
++    return escaped;
++}
++
++// Saved Wi-Fi networks of a BlossomOS backup become system connections.
++// Written as keyfiles so the passwords never show up on a command line.
++static void switchRestoreWifi(const QJsonArray &networks)
++{
++    QStringList existing;
++    QProcess list;
++    list.start(findExecutable(QStringLiteral("nmcli")), {QStringLiteral("-t"), QStringLiteral("-f"), QStringLiteral("NAME"), QStringLiteral("connection"), QStringLiteral("show")});
++    if (list.waitForFinished(20000)) {
++        for (QString name : QString::fromUtf8(list.readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts)) {
++            name.replace(QStringLiteral("\\:"), QStringLiteral(":"));
++            name.replace(QStringLiteral("\\\\"), QStringLiteral("\\"));
++            existing << name;
++        }
++    }
++    static const QStringList securities = {QStringLiteral("none"), QStringLiteral("wep"), QStringLiteral("wpa-psk"), QStringLiteral("sae")};
++    bool added = false;
++    for (const QJsonValue &value : networks) {
++        const QJsonObject network = value.toObject();
++        const QString id = network.value(QStringLiteral("id")).toString().left(255);
++        const QByteArray ssid = network.value(QStringLiteral("ssid")).toString().toUtf8();
++        const QString security = network.value(QStringLiteral("security")).toString();
++        const QString psk = network.value(QStringLiteral("psk")).toString();
++        if (id.trimmed().isEmpty() || ssid.isEmpty() || ssid.size() > 32 || !securities.contains(security) || existing.contains(id)
++            || (security != QLatin1String("none") && psk.isEmpty())) {
++            continue;
++        }
++        QString ssidBytes;
++        for (const char byte : ssid) {
++            ssidBytes += QString::number(quint8(byte)) + QLatin1Char(';');
++        }
++        QString keyfile = QStringLiteral("[connection]\nid=") + switchKeyfileEscape(id) + QStringLiteral("\nuuid=")
++            + QUuid::createUuid().toString(QUuid::WithoutBraces) + QStringLiteral("\ntype=wifi\nautoconnect=true\n\n[wifi]\nmode=infrastructure\nssid=")
++            + ssidBytes + QStringLiteral("\n");
++        if (network.value(QStringLiteral("hidden")).toBool()) {
++            keyfile += QStringLiteral("hidden=true\n");
++        }
++        if (security == QLatin1String("wep")) {
++            keyfile += QStringLiteral("\n[wifi-security]\nkey-mgmt=none\nwep-key-type=1\nwep-key0=") + switchKeyfileEscape(psk) + QStringLiteral("\n");
++        } else if (security != QLatin1String("none")) {
++            keyfile += QStringLiteral("\n[wifi-security]\nkey-mgmt=") + security + QStringLiteral("\npsk=") + switchKeyfileEscape(psk) + QStringLiteral("\n");
++        }
++        keyfile += QStringLiteral("\n[ipv4]\nmethod=auto\n\n[ipv6]\nmethod=auto\n");
++        const QString path = QStringLiteral("/etc/NetworkManager/system-connections/blossomos-switch-") + QUuid::createUuid().toString(QUuid::WithoutBraces)
++            + QStringLiteral(".nmconnection");
++        // Created with mode 600 right away, NetworkManager ignores keyfiles others can read
++        QFile file(path);
++        const QByteArray data = keyfile.toUtf8();
++        if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly, QFileDevice::ReadOwner | QFileDevice::WriteOwner) || file.write(data) != data.size()
++            || !file.flush()) {
++            qWarning() << "Unable to write the Wi-Fi network" << id;
++            file.remove();
++            continue;
++        }
++        file.close();
++        existing << id;
++        added = true;
++    }
++    if (added) {
++        QProcess reload;
++        reload.start(findExecutable(QStringLiteral("nmcli")), {QStringLiteral("connection"), QStringLiteral("reload")});
++        reload.waitForFinished(20000);
++    }
++}
++
+ static QMap<QString, QString> switchUserDirs(const QString &homePath)
+ {
+     QMap<QString, QString> dirs;
+@@ -735,6 +902,9 @@ ActionReply PlasmaSetupAuthHelper::setnewuserglobaltheme(const QVariantMap &args
+         // the new home got from /etc/skel instead of replacing it, so the
+         // BlossomOS defaults in there (sound theme, icons, ...) survive
+         QString destFilePath = QDir::cleanPath(configDirPath + QStringLiteral("/kdeglobals"));
++        // A BlossomOS backup brought its own look along, it stays as it was
++        const bool keptLook = switchKeptGroups(homePath).contains(QStringLiteral("look"));
++        if (!keptLook) {
+ 
+         KConfig source(tempFile->fileName(), KConfig::SimpleConfig);
+         KConfig dest(destFilePath, KConfig::SimpleConfig);
+@@ -781,6 +951,7 @@ ActionReply PlasmaSetupAuthHelper::setnewuserglobaltheme(const QVariantMap &args
+                 return makeErrorReply(QStringLiteral("Unable to write ") + gtkDirPath + QStringLiteral("/settings.ini"));
+             }
+         }
++        }
+ 
+         // Put the picked wallpaper on the desktop containment(s) of the layout
+         // /etc/skel gave the new user, and on the lock screen, as picked.
+@@ -870,6 +1041,11 @@ ActionReply PlasmaSetupAuthHelper::setnewuserdisplayscaling(const QVariantMap &a
+         QStringLiteral("kwinoutputconfig.json"),
+         QStringLiteral("kwinrc"),
+     };
++    // A BlossomOS backup brought its own window settings along, the screens
++    // are still this computer's
++    if (switchKeptGroups(QDir::cleanPath(homePath)).contains(QStringLiteral("kwin"))) {
++        filesToCopy.removeAll(QStringLiteral("kwinrc"));
++    }
+ 
+     QString sourceBasePath = PLASMA_SETUP_HOMEDIR + QStringLiteral("/.config");
+ 
+@@ -1295,6 +1471,63 @@ void PlasmaSetupAuthHelper::moveSwitchFiles(SwitchUser &user, const QString &sta
+     }
+     reportMove();
+ 
++    // Only Move to another PC on BlossomOS writes this, only for its own account
++    const QJsonObject blossom = user.data.value(QStringLiteral("blossom")).toObject();
++    if (prefix.isEmpty() && blossom.value(QStringLiteral("version")).toInt() == 1) {
++        for (const QJsonValue &value : blossom.value(QStringLiteral("appData")).toArray()) {
++            const QString id = value.toObject().value(QStringLiteral("flatpak")).toString();
++            const QString path = value.toObject().value(QStringLiteral("path")).toString();
++            if (switchAppId(id) && path == QStringLiteral("blossom/apps/") + id) {
++                switchMergeMove(staging + QLatin1Char('/') + path, homePath + QStringLiteral("/.var/app/") + id);
++            }
++        }
++
++        const QString oldHome = QDir::cleanPath(blossom.value(QStringLiteral("home")).toString());
++        const bool homeKnown = oldHome.startsWith(QLatin1Char('/')) && oldHome.count(QLatin1Char('/')) >= 2;
++        QList<std::pair<QString, QJsonArray>> groups;
++        for (const QJsonValue &value : blossom.value(QStringLiteral("settings")).toArray()) {
++            const QString group = value.toObject().value(QStringLiteral("group")).toString();
++            if (group != QLatin1String("layout")) {
++                groups << std::pair{group, value.toObject().value(QStringLiteral("files")).toArray()};
++            }
++        }
++        if (blossom.value(QStringLiteral("layout")).isObject()) {
++            groups << std::pair{QStringLiteral("layout"), blossom.value(QStringLiteral("layout")).toObject().value(QStringLiteral("files")).toArray()};
++        }
++        QStringList kept;
++        for (const auto &[group, files] : std::as_const(groups)) {
++            const QStringList allowed = switchBlossomGroups().value(group);
++            bool copied = false;
++            for (const QJsonValue &value : files) {
++                const QString target = value.toObject().value(QStringLiteral("target")).toString();
++                const QString path = value.toObject().value(QStringLiteral("path")).toString();
++                if (!allowed.contains(target) || path != QStringLiteral("blossom/home/") + target) {
++                    continue;
++                }
++                if (switchCopySetting(staging + QLatin1Char('/') + path, homePath + QLatin1Char('/') + target, homeKnown ? oldHome : QString(), homePath)) {
++                    copied = true;
++                } else {
++                    qWarning() << "Unable to restore the setting" << target;
++                }
++            }
++            if (copied && !kept.contains(group)) {
++                kept << group;
++            }
++        }
++        if (!kept.isEmpty()) {
++            QDir().mkpath(QFileInfo(switchKeptPath(homePath)).absolutePath());
++            QFile marker(switchKeptPath(homePath));
++            if (!marker.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text) || marker.write(kept.join(QLatin1Char('\n')).toUtf8() + '\n') < 0) {
++                qWarning() << "Unable to note the restored settings";
++            }
++        }
++
++        if (user.primary) {
++            switchRestoreWifi(blossom.value(QStringLiteral("wifi")).toArray());
++        }
++        reportMove();
++    }
++
+     const auto stagedFile = [&staging, &prefix](const QJsonValue &value, const QString &folder) -> QString {
+         const QString path = value.toString();
+         if (!path.startsWith(prefix + folder + QLatin1Char('/')) || path.mid(prefix.size()).count(QLatin1Char('/')) != 1 || !switchSafePath(path)) {
+@@ -1429,7 +1662,7 @@ ActionReply PlasmaSetupAuthHelper::restorebackup(const QVariantMap &args)
+ 
+     int moves = 0;
+     for (const SwitchUser &user : std::as_const(users)) {
+-        moves += int(user.data.value(QStringLiteral("folders")).toArray().size()) + 2;
++        moves += int(user.data.value(QStringLiteral("folders")).toArray().size()) + (user.data.contains(QStringLiteral("blossom")) ? 3 : 2);
+     }
+     int moved = 0;
+     const auto reportMove = [&moved, moves] {
+@@ -1532,7 +1765,9 @@ ActionReply PlasmaSetupAuthHelper::finishSwitchUser(const SwitchUser &user)
+         }
+         return result;
+     };
+-    const QStringList taskbar = launchers(manifest.value(QStringLiteral("taskbar")).toArray());
++    // The panels a backup brought along already have their launchers
++    const QStringList kept = switchKeptGroups(homePath);
++    const QStringList taskbar = kept.contains(QStringLiteral("layout")) ? QStringList() : launchers(manifest.value(QStringLiteral("taskbar")).toArray());
+     const QStringList start = launchers(manifest.value(QStringLiteral("start")).toArray());
+     QList<std::pair<QString, QString>> laterLinks;
+     QMap<QString, QString> desktopNames;
+@@ -1716,7 +1951,8 @@ ActionReply PlasmaSetupAuthHelper::finishSwitchUser(const SwitchUser &user)
+             entry.sync();
+         }
+ 
+-        if (themed || !wallpaper.isEmpty() || !lockscreen.isEmpty() || !taskbar.isEmpty() || !start.isEmpty() || !pwas.isEmpty() || !desktopLayout.isEmpty()) {
++        if (themed || !wallpaper.isEmpty() || !lockscreen.isEmpty() || !taskbar.isEmpty() || !start.isEmpty() || !pwas.isEmpty() || !desktopLayout.isEmpty()
++            || !kept.isEmpty()) {
+             const QString scriptDir = homePath + QStringLiteral("/.local/share/blossomos-switch");
+             const QString autostartDir = homePath + QStringLiteral("/.config/autostart");
+             if (!QDir().mkpath(scriptDir) || !QDir().mkpath(autostartDir)) {
