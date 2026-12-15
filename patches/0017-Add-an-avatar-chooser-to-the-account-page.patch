@@ -1,11 +1,11 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: koyu <me@koyu.space>
 Date: Tue, 27 Oct 2026 19:09:58 +0100
-Subject: [PATCH 17/25] Add an avatar chooser to the account page
+Subject: [PATCH 17/27] Add an avatar chooser to the account page
 
 ---
  files/plasma-setup-polkit.rules              |   1 +
- modules/account/contents/ui/AvatarDialog.qml | 261 +++++++++++++++++++
+ modules/account/contents/ui/AvatarDialog.qml | 265 +++++++++++++++++++
  modules/account/contents/ui/main.qml         |  14 +-
  po/ar/org.kde.plasmasetup.po                 |  56 ++++
  po/az/org.kde.plasmasetup.po                 |  56 ++++
@@ -49,7 +49,7 @@ Subject: [PATCH 17/25] Add an avatar chooser to the account page
  src/auth/authhelper.h                        |   2 +
  src/auth/org.kde.plasmasetup.actions         |   7 +
  src/initialstartutil.cpp                     |   2 +
- 45 files changed, 2444 insertions(+), 20 deletions(-)
+ 45 files changed, 2448 insertions(+), 20 deletions(-)
  create mode 100644 modules/account/contents/ui/AvatarDialog.qml
 
 diff --git a/files/plasma-setup-polkit.rules b/files/plasma-setup-polkit.rules
@@ -66,10 +66,10 @@ index b63a7ed..780851d 100644
  
 diff --git a/modules/account/contents/ui/AvatarDialog.qml b/modules/account/contents/ui/AvatarDialog.qml
 new file mode 100644
-index 0000000..f82390f
+index 0000000..a391ef7
 --- /dev/null
 +++ b/modules/account/contents/ui/AvatarDialog.qml
-@@ -0,0 +1,261 @@
+@@ -0,0 +1,265 @@
 +// SPDX-FileCopyrightText: 2026 Leonie Ain <me@koyu.space>
 +// SPDX-License-Identifier: GPL-2.0-or-later
 +
@@ -116,6 +116,11 @@ index 0000000..f82390f
 +        close();
 +    }
 +
++    function showPhoto(path: string): void {
++        photo = AccountController.squarePhoto(path);
++        cameraFailed = photo.toString() === "";
++    }
++
 +    function same(a: url, b: url): bool {
 +        return a.toString() === b.toString();
 +    }
@@ -132,10 +137,9 @@ index 0000000..f82390f
 +        imageCapture: ImageCapture {
 +            id: capture
 +
-+            onImageSaved: (requestId, path) => {
-+                dialog.photo = AccountController.squarePhoto(path);
-+                dialog.cameraFailed = dialog.photo.toString() === "";
-+            }
++            // Showing the photo turns the camera off, and the FFmpeg backend
++            // crashes when that happens inside this handler
++            onImageSaved: (requestId, path) => Qt.callLater(dialog.showPhoto, path)
 +            onErrorOccurred: dialog.cameraFailed = true
 +        }
 +        videoOutput: viewfinder

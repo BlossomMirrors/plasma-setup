@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: koyu <me@koyu.space>
+Date: Tue, 15 Dec 2026 10:16:54 +0100
+Subject: [PATCH 27/27] Restart the wizard when it crashes
+
+---
+ files/CMakeLists.txt                |  5 +++++
+ files/autostart-restart.conf        | 10 ++++++++++
+ files/plasma-setup-tmpfiles.conf.in |  7 +++++++
+ 3 files changed, 22 insertions(+)
+ create mode 100644 files/autostart-restart.conf
+
+diff --git a/files/CMakeLists.txt b/files/CMakeLists.txt
+index d369309..0ddfb11 100644
+--- a/files/CMakeLists.txt
++++ b/files/CMakeLists.txt
+@@ -39,3 +39,8 @@ install(
+     FILES plasmasetuprc
+     DESTINATION ${KDE_INSTALL_FULL_CONFDIR}
+ )
++
++install(
++    FILES autostart-restart.conf
++    DESTINATION ${CMAKE_INSTALL_DATADIR}/plasma-setup
++)
+diff --git a/files/autostart-restart.conf b/files/autostart-restart.conf
+new file mode 100644
+index 0000000..756f2b8
+--- /dev/null
++++ b/files/autostart-restart.conf
+@@ -0,0 +1,10 @@
++# SPDX-FileCopyrightText: 2026 Leonie Ain <me@koyu.space>
++#
++# SPDX-License-Identifier: LGPL-2.1-or-later
++
++# Drop-in for the user unit Plasma runs the wizard's autostart entry as, see
++# plasma-setup-tmpfiles.conf.in
++
++[Service]
++Restart=on-failure
++RestartSec=1s
+diff --git a/files/plasma-setup-tmpfiles.conf.in b/files/plasma-setup-tmpfiles.conf.in
+index 5666ae4..e1383ea 100644
+--- a/files/plasma-setup-tmpfiles.conf.in
++++ b/files/plasma-setup-tmpfiles.conf.in
+@@ -53,6 +53,13 @@ f /run/plasma-setup/.config/kwalletrc - - - - [Wallet]\nEnabled=false
+ f /run/plasma-setup/.config/kactivitymanagerdrc - - - - [activities]\nb1055011-5e70-4c3a-9b3a-000000000001=Default\n\n[main]\ncurrentActivity=b1055011-5e70-4c3a-9b3a-000000000001
+ f /run/plasma-setup/.config/plasma-org.kde.plasma.desktop-appletsrc - - - - [Containments][1]\nactivityId=b1055011-5e70-4c3a-9b3a-000000000001\nformfactor=0\nlastScreen=0\nlocation=0\nplugin=org.kde.plasma.folder
+ 
++# Start the wizard again when it crashes. Plasma runs the autostart entry as
++# this generated user unit, which doesn't restart on its own. A logout stops
++# the unit, which doesn't count as a failure, and systemd's start limit ends
++# a crash loop.
++d /run/plasma-setup/.config/systemd/user/app-plasma\\x2dsetup@autostart.service.d - - - - -
++C /run/plasma-setup/.config/systemd/user/app-plasma\\x2dsetup@autostart.service.d/restart.conf - - - - ${CMAKE_INSTALL_FULL_DATADIR}/plasma-setup/autostart-restart.conf
++
+ # Install the customized global shortcuts config
+ C+ /run/plasma-setup/.config/kglobalaccelrc - - - - ${CMAKE_INSTALL_FULL_DATADIR}/plasma-setup/kglobalaccelrc
+ 

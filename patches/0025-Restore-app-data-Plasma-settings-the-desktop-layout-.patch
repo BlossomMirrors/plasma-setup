@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: koyu <me@koyu.space>
 Date: Mon, 14 Dec 2026 09:55:02 +0100
-Subject: [PATCH 25/25] Restore app data, Plasma settings, the desktop layout
+Subject: [PATCH 25/27] Restore app data, Plasma settings, the desktop layout
  and Wi-Fi networks from Move to another PC
 
 ---

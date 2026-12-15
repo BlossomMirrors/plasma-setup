@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: koyu <me@koyu.space>
+Date: Tue, 15 Dec 2026 10:16:54 +0100
+Subject: [PATCH 26/27] Give the setup session a desktop without a panel
+
+---
+ files/plasma-setup-tmpfiles.conf.in | 10 +++++++---
+ 1 file changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/files/plasma-setup-tmpfiles.conf.in b/files/plasma-setup-tmpfiles.conf.in
+index 29d1a2e..5666ae4 100644
+--- a/files/plasma-setup-tmpfiles.conf.in
++++ b/files/plasma-setup-tmpfiles.conf.in
+@@ -45,9 +45,13 @@ f /run/plasma-setup/.config/kwalletrc - - - - [Wallet]\nEnabled=false
+ # Prevent Plasma Desktop from populating with default widgets during initial
+ # setup, e.g. no task manager, no system tray, no applications launcher, etc.
+ #
+-# We create an empty panel with 0 thickness (invisible) to prevent a default
+-# empty panel from being created when there are no panels.
+-f /run/plasma-setup/.config/plasma-org.kde.plasma.desktop-appletsrc - - - - [Containments][1]\nformfactor=2\nlocation=3\nplugin=org.kde.panel\n\n[Containments][1][General]\nthickness=0
++# Plasma only lays out its default panel when it finds no containments, so
++# give it just a desktop. An empty panel would do too, but it shows a bar
++# with an "Add Widgets…" button until the wizard covers it. Plasma drops a
++# desktop that belongs to no activity, so the desktop gets an activity of its
++# own, made the current one.
++f /run/plasma-setup/.config/kactivitymanagerdrc - - - - [activities]\nb1055011-5e70-4c3a-9b3a-000000000001=Default\n\n[main]\ncurrentActivity=b1055011-5e70-4c3a-9b3a-000000000001
++f /run/plasma-setup/.config/plasma-org.kde.plasma.desktop-appletsrc - - - - [Containments][1]\nactivityId=b1055011-5e70-4c3a-9b3a-000000000001\nformfactor=0\nlastScreen=0\nlocation=0\nplugin=org.kde.plasma.folder
+ 
+ # Install the customized global shortcuts config
+ C+ /run/plasma-setup/.config/kglobalaccelrc - - - - ${CMAKE_INSTALL_FULL_DATADIR}/plasma-setup/kglobalaccelrc
